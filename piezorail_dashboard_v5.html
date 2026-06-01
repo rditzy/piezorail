@@ -1954,6 +1954,21 @@ const segments = ['A','B','C','D','E','F','G','H'];
 const TRACK = { startX: 60, endX: 1140, topY: 100, botY: 160, segWidth: 135, trackWidth: 1080 };
 
 /* ============ INIT ============ */
+// Booth idle watcher — after inactivity, auto-return to the kiosk loop so the
+// stand resets itself between judges. Any interaction resets the timer; while
+// the kiosk is already active the timer does not re-trigger.
+const IDLE_MS = 90000;  // 90s
+let _idleTimer = null;
+function resetIdleTimer() {
+  if (_idleTimer) clearTimeout(_idleTimer);
+  _idleTimer = setTimeout(() => { if (!kiosk.active) enterKiosk(); }, IDLE_MS);
+}
+function initIdleKiosk() {
+  ['click', 'keydown', 'touchstart', 'mousemove', 'wheel'].forEach(ev =>
+    document.addEventListener(ev, resetIdleTimer, { passive: true }));
+  resetIdleTimer();
+}
+
 // Validated PiezoRail figures — single source of truth for impact framing.
 // Only these may be shown as measured; derived aggregates are labelled "projected".
 const PIEZO = {
@@ -1982,6 +1997,7 @@ function init() {
   startSimulation();
   buildTrackTies();
   renderDashboard();
+  initIdleKiosk();
   // Cloud polling is started at the BOOT block (after its const/state setup).
 }
 
