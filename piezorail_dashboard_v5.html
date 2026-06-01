@@ -754,6 +754,7 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
 .impact-sub { font-family: var(--font-mono); font-size: 11px; color: var(--accent-green); }
 .impact-proj { color: var(--text-muted); }
 @media (max-width: 720px) { .impact-strip { grid-template-columns: 1fr; } }
+.cnode-metric .ml { cursor: help; }
 </style>
 </head>
 <body>
@@ -1954,6 +1955,9 @@ const segments = ['A','B','C','D','E','F','G','H'];
 const TRACK = { startX: 60, endX: 1140, topY: 100, botY: 160, segWidth: 135, trackWidth: 1080 };
 
 /* ============ INIT ============ */
+// Tap a metric label to show its meaning as a toast (touch has no hover).
+function explain(text) { if (typeof showToast === 'function') showToast('ⓘ ' + text); }
+
 // Booth idle watcher — after inactivity, auto-return to the kiosk loop so the
 // stand resets itself between judges. Any interaction resets the timer; while
 // the kiosk is already active the timer does not re-trigger.
@@ -5564,9 +5568,9 @@ function renderCloudNodes() {
         <div class="cnode-cap"><span class="v" style="color:${capColor}">${isNaN(vcap)?'--':vcap.toFixed(2)}</span><span class="u">V</span></div>
         <div class="cnode-bar"><i style="width:${capPct}%;background:${capColor}"></i></div>
         <div class="cnode-metrics">
-          <div class="cnode-metric"><div class="ml" title="amp_mpu — lateral vibration magnitude √(ax²+ay²) from the MPU6050, in g">Vibration</div><div class="mv">${isNaN(vib)?'--':vib.toFixed(2)}<span class="u" style="font-size:9px;color:var(--text-muted)"> g</span></div></div>
-          <div class="cnode-metric"><div class="ml" title="Rail temperature from the DS18B20 sensor, in °C">Temp</div><div class="mv">${isNaN(temp)?'--':temp.toFixed(1)}<span class="u" style="font-size:9px;color:var(--text-muted)"> °C</span></div></div>
-          <div class="cnode-metric"><div class="ml" title="ESP-NOW radio signal strength at the receiver, in dBm">RSSI</div><div class="mv">${e.rssi!=null?e.rssi:'--'}<span class="u" style="font-size:9px;color:var(--text-muted)"> dBm</span></div></div>
+          <div class="cnode-metric"><div class="ml" title="amp_mpu — lateral vibration magnitude √(ax²+ay²) from the MPU6050, in g" onclick="explain('Vibration: lateral magnitude √(ax²+ay²) from the MPU6050, in g')">Vibration</div><div class="mv">${isNaN(vib)?'--':vib.toFixed(2)}<span class="u" style="font-size:9px;color:var(--text-muted)"> g</span></div></div>
+          <div class="cnode-metric"><div class="ml" title="Rail temperature from the DS18B20 sensor, in °C" onclick="explain('Temp: rail temperature from the DS18B20 sensor, in °C')">Temp</div><div class="mv">${isNaN(temp)?'--':temp.toFixed(1)}<span class="u" style="font-size:9px;color:var(--text-muted)"> °C</span></div></div>
+          <div class="cnode-metric"><div class="ml" title="ESP-NOW radio signal strength at the receiver, in dBm" onclick="explain('RSSI: ESP-NOW radio signal strength at the receiver, in dBm')">RSSI</div><div class="mv">${e.rssi!=null?e.rssi:'--'}<span class="u" style="font-size:9px;color:var(--text-muted)"> dBm</span></div></div>
         </div>
         <div class="cnode-seen${stale?' stale':''}">Last seen: ${ageS}s ago</div>
         <span class="cnode-flag ${isAnom?'bad':'ok'}">${isAnom?'ANOMALY':'NOMINAL'}</span>
