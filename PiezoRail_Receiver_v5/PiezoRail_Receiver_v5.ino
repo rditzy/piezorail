@@ -84,8 +84,8 @@
 #define CLOUD_HOST       "piezorail.online"
 #define CLOUD_PORT       8443
 #define CLOUD_PATH       "/api/sensor-data.php"  // JSON POST endpoint (see server/api/sensor-data.php)
-#define CLOUD_USER       "admin"
-#define CLOUD_PASS       "piezorail2024"
+#define CLOUD_USER       "YOUR_API_USER"   // set before deploy
+#define CLOUD_PASS       "YOUR_API_PASS"   // set before deploy
 #define CLOUD_INSECURE   true   // Dev: skip TLS verify; prod: false + USE_CLOUD_CA
 
 // Production TLS: copy cloud_ca.h.example → cloud_ca.h, then uncomment both lines:
@@ -453,7 +453,7 @@ bool cloudPostJSON(const char *jsonBody) {
     return false;
   }
 
-  http.setAuthorization(CLOUD_USER, CLOUD_PASS);  // Basic admin:piezorail2024
+  http.setAuthorization(CLOUD_USER, CLOUD_PASS);
   http.addHeader("Content-Type", "application/json");
 
   int code = http.POST((uint8_t *)jsonBody, strlen(jsonBody));
