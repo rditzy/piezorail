@@ -1,0 +1,14 @@
+# PiezoRail — data/.htaccess
+# Block ALL public access to the raw telemetry store (sensor_data.json).
+# Only the PHP scripts in ../api read/write these files server-side.
+
+# Apache 2.4+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Apache 2.2 fallback
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

@@ -1,0 +1,130 @@
+===============================================================================
+ PiezoRail — cPanel Deployment Checklist  (server side: piezorail.online)
+===============================================================================
+ Goal: serve the public dashboard + the two PHP endpoints the ESP32-S3
+ receiver posts to and the dashboard polls.
+
+ Files in this bundle (server/ folder):
+   server/api/sensor-data.php   <- RX posts JSON telemetry here (Basic Auth)
+   server/api/latest.php        <- dashboard polls this (public, GET)
+   server/api/.htaccess         <- CORS + OPTIONS + Authorization passthrough
+   server/data/.htaccess        <- denies public access to sensor_data.json
+   piezorail_dashboard_v5.html  <- the public dashboard (rename to index.html)
+
+-------------------------------------------------------------------------------
+ STEP 1 — Decide the document root
+-------------------------------------------------------------------------------
+ Assume the site root is:  /home/<cpaneluser>/public_html
+ The dashboard URL will be:  https://piezorail.online/
+ The API base will be:       https://piezorail.online/api/
+
+-------------------------------------------------------------------------------
+ STEP 2 — Upload the files (cPanel > File Manager, or FTP/SFTP)
+-------------------------------------------------------------------------------
+ Create this layout under public_html:
+
+   public_html/
+     index.html              (= piezorail_dashboard_v5.html, renamed)
+     api/
+       sensor-data.php
+       latest.php
+       .htaccess
+     data/
+       .htaccess             (sensor_data.json is auto-created on first POST)
+
+ - In File Manager, enable "Show Hidden Files (dotfiles)" so you can see and
+   upload the .htaccess files. (Settings > Show Hidden Files.)
+
+-------------------------------------------------------------------------------
+ STEP 3 — Permissions
+-------------------------------------------------------------------------------
+ - api/  and its .php files:   644 (files), 755 (folder)
+ - data/ folder:               755   (PHP must be able to create the JSON file)
+ - data/.htaccess:             644
+ If the first POST returns HTTP 500 "storage unavailable", set data/ to 775.
+
+-------------------------------------------------------------------------------
+ STEP 4 — PHP version
+-------------------------------------------------------------------------------
+ - cPanel > "Select PHP Version" (or MultiPHP Manager): choose PHP 7.4+ or 8.x.
+ - No extra extensions needed (uses only core json + file functions).
+
+-------------------------------------------------------------------------------
+ STEP 5 — HTTPS / SSL
+-------------------------------------------------------------------------------
+ - cPanel > "SSL/TLS Status": run AutoSSL so https://piezorail.online is valid.
+ - The receiver firmware posts to PORT 8443 with CLOUD_INSECURE = true
+   (TLS verification skipped). For production, install the CA and set
+   CLOUD_INSECURE = false (see cloud_ca.h.example in the firmware folder).
+
+   IMPORTANT — PORT 8443:
+   Standard cPanel hosting serves HTTPS on 443, not 8443. You have two options:
+     (a) EASIEST: change the firmware to port 443
+         In PiezoRail_Receiver_v5.ino set:  #define CLOUD_PORT  443
+         and re-flash. The endpoint becomes https://piezorail.online/api/sensor-data.php
+     (b) Keep 8443: ask your host to open/listen on 8443, or run a small
+         reverse proxy that forwards 8443 -> 443. Most shared hosts will NOT
+         do this — option (a) is recommended unless you control the server.
+
+-------------------------------------------------------------------------------
+ STEP 6 — Verify the POST endpoint (from your laptop)
+-------------------------------------------------------------------------------
+ Replace PORT with 443 (option a) or 8443 (option b):
+
+   curl -k -u admin:piezorail2024 \
+        -H "Content-Type: application/json" \
+        -d '{"node":1,"temp":29.5,"vcap":3.42,"amp_m":0.12,"amp_a":0.98,"anom":false,"abits":0,"status":7,"rssi":-58,"ts":12345}' \
+        https://piezorail.online:PORT/api/sensor-data.php
+
+   Expected response:  {"status":"ok"}
+   Wrong password gives: HTTP 401 {"error":"unauthorized"}
+   Malformed body gives: HTTP 400 {"error":"bad json"}
+
+-------------------------------------------------------------------------------
+ STEP 7 — Verify the polling endpoint (public)
+-------------------------------------------------------------------------------
+   curl https://piezorail.online/api/latest.php
+
+   Expected (after the POST above):
+   {"meta":{"server_time":...,"nodes":1},"1":{"node":1,"temp":29.5,...,"srv_ts":...}}
+
+   Open in a browser too — it must work with NO login.
+
+-------------------------------------------------------------------------------
+ STEP 8 — Verify data/ is locked down
+-------------------------------------------------------------------------------
+   curl https://piezorail.online/data/sensor_data.json
+   Expected: HTTP 403 Forbidden  (NOT the JSON contents)
+   If you can read the JSON, the data/.htaccess did not upload — re-check.
+
+-------------------------------------------------------------------------------
+ STEP 9 — Point the dashboard at the API
+-------------------------------------------------------------------------------
+ The dashboard polls the RELATIVE path /api/latest.php every 2000 ms, so as
+ long as index.html and api/ live under the same domain, no edit is needed.
+ Open https://piezorail.online/ — within ~2 s the "Cloud" badge should turn
+ green ("Server online") and live node data should appear.
+
+-------------------------------------------------------------------------------
+ STEP 10 — Receiver firmware sanity (RX side)
+-------------------------------------------------------------------------------
+ In PiezoRail_Receiver_v5.ino confirm:
+   CLOUD_ENABLE  = true
+   CLOUD_HOST    = "piezorail.online"
+   CLOUD_PORT    = 443  (recommended) or 8443
+   CLOUD_PATH    = "/api/sensor-data.php"
+   CLOUD_USER    = "admin"
+   CLOUD_PASS    = "piezorail2024"
+ And STA_SSID / STA_PASS must be your real WiFi so the RX has internet.
+
+-------------------------------------------------------------------------------
+ TROUBLESHOOTING
+-------------------------------------------------------------------------------
+ - 401 even with right password:  Authorization header is being stripped.
+   The api/.htaccess passthrough handles most cases; if not, switch PHP
+   handler to PHP-FPM/CGI in MultiPHP Manager.
+ - 500 on POST:                   data/ not writable -> chmod 775 data/.
+ - CORS error in browser console: api/.htaccess missing or mod_headers off.
+ - Dashboard shows "Server offline": check latest.php returns 200 and that
+   index.html is served from the SAME origin as /api/.
+===============================================================================
