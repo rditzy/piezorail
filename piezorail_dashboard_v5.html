@@ -4872,6 +4872,13 @@ const kiosk = { active: false, slide: 0, auto: true, intervalId: null, progressI
 function buildKioskSlides() {
   return [
     {
+      name: '🎬 Self-Powered Story',
+      render: () => `
+        <div class="kiosk-slide-title">PiezoRail — Self-Powered Rail Health Monitoring</div>
+        <div class="beats"><div class="beat-track" style="transform:none;flex-wrap:wrap;gap:14px">${storyBeatsHTML()}</div></div>
+        <div class="impact-strip" style="margin-top:16px">${impactStripHTML()}</div>`
+    },
+    {
       name: '📍 Overview',
       render: () => `
         <div class="kiosk-slide-title">PiezoRail Energy Harvesting System</div>
