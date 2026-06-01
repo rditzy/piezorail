@@ -4755,6 +4755,52 @@ function boostScopeOnTrain() { scope.trainAmp = 0.9; }
 /* ============================================================
    KIOSK / PRESENTATION MODE
    ============================================================ */
+// Shared "Self-Powered Story" beat content — reused by #page-story and the kiosk.
+function storyBeatsHTML() {
+  return [
+    { cls: 'b1', kicker: '① THE PROBLEM', h: 'Rail faults stay invisible',
+      body: 'Structural monitoring needs power and wiring along remote track — so most rail goes unmonitored, and early-stage faults are missed.',
+      extra: '<div class="beat-flow">🚆 ⚠️</div>' },
+    { cls: 'b2', kicker: '② THE INNOVATION', h: 'Vibration → power',
+      body: 'A PZT piezo transducer + LTC3588 harvests train vibration into a 1F supercap — up to <b>' + PIEZO.peakPerUnitMw + ' mW</b>/unit. The node runs on <b style="color:var(--accent-green)">zero grid power</b>.',
+      extra: '<div class="beat-flow">〰️ → ⚡ → 🔋</div>' },
+    { cls: 'b3', kicker: '③ THE PROOF', h: 'Live + validated',
+      body: 'Dual-IMU + thermal sensing, on-device anomaly thresholds and FFT — streaming live to this dashboard, field-validated at <b>r=' + PIEZO.correlation + '</b> over ' + PIEZO.validationDays + ' days.',
+      extra: '<div class="trust-row" style="justify-content:center">' +
+             '<span class="trust-chip">r=' + PIEZO.correlation + '</span>' +
+             '<span class="trust-chip">' + PIEZO.validationDays + '-day</span></div>' }
+  ].map(b =>
+    '<div class="beat"><div class="beat-card ' + b.cls + '">' +
+      '<div class="beat-kicker">' + b.kicker + '</div>' +
+      '<div class="beat-h">' + b.h + '</div>' + b.extra +
+      '<div class="beat-body">' + b.body + '</div>' +
+    '</div></div>'
+  ).join('');
+}
+// Impact strip content (validated figures + one clearly-labelled live demo number).
+function impactStripHTML() {
+  const live = activeNodeCount();
+  return '' +
+    '<div class="impact-card">' +
+      '<div class="impact-label">Harvest per active node</div>' +
+      '<div class="impact-big impact-amber">' + PIEZO.harvestPerNodeWhDay.toFixed(1) +
+        '<span style="font-size:14px;color:var(--accent-electric)"> Wh/day</span></div>' +
+      '<div class="impact-sub impact-proj">projected across ' + fmtNum(PIEZO.networkKm) +
+        ' km network · &gt;' + fmtNum(PIEZO.co2TonsPerYear) + ' t CO₂/yr avoided (Indonesia grid factor)</div>' +
+    '</div>' +
+    '<div class="impact-card">' +
+      '<div class="impact-label">Self-powered nodes</div>' +
+      '<div class="impact-big impact-electric">' + live + '/8</div>' +
+      '<div class="impact-sub">● off-grid</div>' +
+    '</div>';
+}
+// Number of nodes contributing (real data if present, else simulated active sensors).
+function activeNodeCount() {
+  const real = state.sensors.filter(s => s.hasRealData).length;
+  if (real > 0) return real;
+  return state.sensors.filter(s => s.status === 'active' || s.status === 'warning').length;
+}
+
 const kiosk = { active: false, slide: 0, auto: true, intervalId: null, progressId: null, timeLeft: 12, slideDuration: 12 };
 
 function buildKioskSlides() {
