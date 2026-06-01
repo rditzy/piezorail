@@ -1862,6 +1862,19 @@ const segments = ['A','B','C','D','E','F','G','H'];
 const TRACK = { startX: 60, endX: 1140, topY: 100, botY: 160, segWidth: 135, trackWidth: 1080 };
 
 /* ============ INIT ============ */
+// Validated PiezoRail figures — single source of truth for impact framing.
+// Only these may be shown as measured; derived aggregates are labelled "projected".
+const PIEZO = {
+  peakPerUnitMw: 568,        // validated
+  harvestPerNodeWhDay: 3.6,  // validated
+  networkKm: 6000,           // target network length
+  co2TonsPerYear: 1300,      // ">" — Indonesia grid average emission factor
+  correlation: 0.87,         // r, 30-day field validation
+  validationDays: 30
+};
+// Compact number formatter (1300 -> "1,300").
+function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+
 function init() {
   initSensors();
   initTimeline();
