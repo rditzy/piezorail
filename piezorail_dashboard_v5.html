@@ -57,13 +57,20 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
 .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 3px; }
+.brand-tagline { font-family: var(--font-mono); font-size: 9px; color: var(--accent-amber); opacity: 0.75; letter-spacing: 0.10em; text-transform: uppercase; margin-top: 1px; }
 .nav-tabs { display: flex; gap: 2px; padding: 4px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-pill); }
 .nav-tab { padding: 7px 16px; background: transparent; border: none; color: var(--text-secondary); font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer; border-radius: var(--radius-pill); transition: color 0.2s var(--ease-out), background 0.25s var(--ease-out); }
 .nav-tab:hover { color: var(--text-primary); }
 .nav-tab.active { color: var(--bg-primary); background: var(--text-primary); }
 .nav-status { display: flex; align-items: center; gap: 12px; }
-.status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-primary); }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-lime); box-shadow: 0 0 0 3px var(--accent-lime-soft); animation: pulse 1.6s infinite; }
+.status-pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 11px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.10em; color: var(--text-primary); transition: border-color 0.3s, box-shadow 0.3s; }
+.status-pill.live { border-color: rgba(194,255,94,0.35); box-shadow: 0 0 0 1px rgba(194,255,94,0.12); }
+.status-pill.stale { border-color: rgba(255,212,92,0.45); box-shadow: 0 0 0 1px rgba(255,212,92,0.15); }
+.status-pill.lost  { border-color: rgba(255,93,122,0.45); box-shadow: 0 0 0 1px rgba(255,93,122,0.15); }
+.status-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-lime); box-shadow: 0 0 0 4px var(--accent-lime-soft); animation: pulse 1.6s infinite; flex-shrink: 0; }
+.status-pill-text { display: flex; flex-direction: column; line-height: 1.15; }
+.status-pill-mode { font-size: 10px; letter-spacing: 0.14em; }
+.status-pill-age  { font-size: 9px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.06em; margin-top: 1px; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.92); } }
 .clock-display { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
 
@@ -94,7 +101,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
 /* Center the data pages on wide screens so content never touches the edges.
    (Dashboard stays full width — it holds the geographic map & 3D track.) */
 #page-monitor, #page-insights, #page-sensors, #page-reports,
-#page-waveform, #page-track3d {
+#page-waveform, #page-track3d, #page-sensor-live {
   max-width: 1200px; margin-left: auto; margin-right: auto;
 }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 26px; flex-wrap: wrap; gap: 16px; }
@@ -398,17 +405,26 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
 .toast.show { transform: translateX(0); }
 
 /* ALERT NOTIFICATION BANNER */
-.alert-banner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-140px); background: var(--bg-elevated); border: 1px solid rgba(245,90,100,0.4); border-radius: var(--radius-md); padding: 14px 16px; font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); box-shadow: var(--shadow-lg); z-index: 1400; width: 440px; max-width: 95vw; transition: transform 0.4s var(--ease-out); display: flex; align-items: center; gap: 12px; }
-.alert-banner.show { transform: translateX(-50%) translateY(0); }
-.alert-banner.warn { border-color: rgba(255,212,92,0.4); }
-.alert-banner-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); background: rgba(245,90,100,0.12); color: var(--accent-red); display: grid; place-items: center; flex-shrink: 0; }
+/* Full-width sticky anomaly bar — replaces floating toast */
+.alert-banner {
+  position: sticky; top: 65px; z-index: 95; left: 0; right: 0;
+  background: #1a0609; border-bottom: 2px solid var(--accent-red);
+  padding: 0; font-family: var(--font-mono);
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.35s var(--ease-out), padding 0.35s var(--ease-out), border-width 0.2s;
+}
+.alert-banner.show { max-height: 120px; border-bottom-width: 2px; }
+.alert-banner-inner { display: flex; align-items: flex-start; gap: 14px; padding: 12px 28px; }
+.alert-banner.warn { background: #16120a; border-bottom-color: var(--accent-yellow); }
+.alert-banner-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: rgba(255,93,122,0.14); color: var(--accent-red); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
 .alert-banner.warn .alert-banner-icon { background: rgba(255,212,92,0.12); color: var(--accent-yellow); }
-.alert-banner-icon svg { width: 16px; height: 16px; }
+.alert-banner-icon svg { width: 18px; height: 18px; }
 .alert-banner-text { flex: 1; }
-.alert-banner-title { font-weight: 700; color: var(--accent-red); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.alert-banner-title { font-weight: 700; color: var(--accent-red); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
 .alert-banner.warn .alert-banner-title { color: var(--accent-yellow); }
-.alert-banner-msg { color: var(--text-secondary); font-size: 11px; margin-top: 3px; }
-.alert-banner-close { cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 4px 8px; border-radius: var(--radius-sm); transition: color 0.18s var(--ease-out), background 0.18s var(--ease-out); }
+.alert-banner-ts { font-size: 9px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.06em; }
+.alert-banner-msg { color: var(--text-secondary); font-size: 11px; margin-top: 4px; line-height: 1.5; }
+.alert-banner-close { cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 6px 10px; border-radius: var(--radius-sm); transition: color 0.18s var(--ease-out), background 0.18s var(--ease-out); flex-shrink: 0; align-self: flex-start; }
 .alert-banner-close:hover { color: var(--text-primary); background: var(--bg-tertiary); }
 
 /* NAV CONTROLS (theme / lang) */
@@ -659,16 +675,27 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 .cloud-seen { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-left: auto; }
 
-.cloud-anomaly { display: none; background: var(--accent-red); color: #fff; border-radius: var(--radius-md);
-  padding: 14px 18px; margin-bottom: 14px; box-shadow: 0 0 0 3px rgba(255,93,122,0.25), 0 10px 30px rgba(255,93,122,0.35);
-  animation: anomFlash 1.1s ease-in-out infinite; }
+.cloud-anomaly { display: none; background: #1a0609; border: 2px solid var(--accent-red); border-radius: var(--radius-md);
+  padding: 14px 18px; margin-bottom: 14px;
+  box-shadow: 0 0 0 3px rgba(255,93,122,0.18), 0 8px 28px rgba(255,93,122,0.28);
+  animation: anomFlash 1.4s ease-in-out infinite; }
 .cloud-anomaly.on { display: block; }
-@keyframes anomFlash { 0%,100% { box-shadow: 0 0 0 3px rgba(255,93,122,0.25), 0 10px 30px rgba(255,93,122,0.35); }
-  50% { box-shadow: 0 0 0 6px rgba(255,93,122,0.45), 0 12px 38px rgba(255,93,122,0.55); } }
-.cloud-anomaly .ca-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; letter-spacing: 0.02em;
-  text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 9px; }
-.cloud-anomaly .ca-list { font-family: var(--font-mono); font-size: 13px; font-weight: 600; line-height: 1.7; }
-.cloud-anomaly .ca-list .node { opacity: 0.85; }
+@keyframes anomFlash {
+  0%,100% { box-shadow: 0 0 0 3px rgba(255,93,122,0.18), 0 8px 28px rgba(255,93,122,0.28); }
+  50%      { box-shadow: 0 0 0 5px rgba(255,93,122,0.38), 0 10px 36px rgba(255,93,122,0.48); } }
+.cloud-anomaly .ca-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cloud-anomaly .ca-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: 0.01em;
+  text-transform: uppercase; color: var(--accent-red); display: flex; align-items: center; gap: 9px; }
+.cloud-anomaly .ca-ts { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; padding-top: 3px; }
+.cloud-anomaly .ca-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ca-badge { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid; }
+.ca-badge.vib  { color: #ffb547; border-color: rgba(255,181,71,0.5); background: rgba(255,181,71,0.10); }
+.ca-badge.shk  { color: #ff5d7a; border-color: rgba(255,93,122,0.5); background: rgba(255,93,122,0.10); }
+.ca-badge.tmp  { color: #c084fc; border-color: rgba(192,132,252,0.5); background: rgba(192,132,252,0.10); }
+.ca-badge.cap  { color: #7cf8ff; border-color: rgba(124,248,255,0.5); background: rgba(124,248,255,0.10); }
+.cloud-anomaly .ca-list { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); line-height: 1.75; }
+.cloud-anomaly .ca-list .node { color: var(--text-primary); font-weight: 700; }
 
 .cloud-nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .cloud-empty { grid-column: 1/-1; text-align: center; color: var(--text-muted);
@@ -684,16 +711,170 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
 .cnode-caplabel { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
 .cnode-bar { height: 7px; background: var(--bg-primary); border-radius: var(--radius-pill); overflow: hidden; margin: 7px 0 10px; }
 .cnode-bar i { display: block; height: 100%; border-radius: var(--radius-pill); transition: width 0.4s var(--ease-out), background 0.3s; }
-.cnode-metrics { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.cnode-vib { margin-bottom: 10px; }
+.cnode-vib-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: baseline; }
+.cnode-vib-label span { font-size: 8px; color: var(--text-muted); }
+.cnode-vib-val { font-family: var(--font-mono); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.cnode-vib-val .u { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-left: 2px; }
+.cnode-thr-bar { height: 5px; background: var(--bg-primary); border-radius: var(--radius-pill); overflow: hidden; margin: 5px 0 3px; }
+.cnode-thr-bar i { display: block; height: 100%; border-radius: var(--radius-pill); transition: width 0.4s var(--ease-out), background 0.3s; }
+.cnode-thr-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); display: flex; justify-content: space-between; }
+.cnode-metrics { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
 .cnode-metric .ml { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; cursor: help; border-bottom: 1px dotted var(--text-muted); }
-.cnode-metric .mv { font-family: var(--font-mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cnode-metric .mv { font-family: var(--font-mono); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cnode-metric.dim .ml { opacity: 0.6; }
+.cnode-metric.dim .mv { font-size: 12px; color: var(--text-muted); }
 .cnode-seen { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
 .cnode-seen.stale { color: var(--accent-yellow); }
+.cnode-seen.lost  { color: var(--accent-red); font-weight: 700; }
 .cnode-flag { display: inline-block; margin-top: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
   padding: 2px 8px; border-radius: var(--radius-pill); }
 .cnode-flag.ok { color: var(--accent-green); border: 1px solid var(--accent-green); }
 .cnode-flag.bad { color: #fff; background: var(--accent-red); }
 @media (max-width: 480px) { .cloud-nodes { grid-template-columns: repeat(2, 1fr); } .cnode-cap .v { font-size: 20px; } }
+</style>
+<style id="shie-2026">
+/* ---- "More shade of light": luminous depth on the dark theme ---- */
+:root {
+  --lift-1: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0) 60%);
+  --glow-amber: 0 0 0 1px rgba(255,181,71,0.18), 0 10px 30px rgba(255,181,71,0.10);
+  --glow-electric: 0 0 0 1px rgba(124,248,255,0.18), 0 10px 30px rgba(124,248,255,0.10);
+}
+.lit { background-image: var(--lift-1); }
+/* ---- Trust-signal chips ---- */
+.trust-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.trust-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600; color: var(--text-secondary); background: var(--bg-elevated);
+  border: 1px solid var(--border-default); border-radius: var(--radius-pill); padding: 5px 11px;
+  background-image: var(--lift-1); }
+.trust-chip b { color: var(--accent-lime); }
+.trust-chip::before { content: '\2713'; color: var(--accent-green); font-weight: 700; }
+/* ---- Touch-first: minimum tap targets ---- */
+@media (pointer: coarse) {
+  .nav-tab, .mode-tab, .btn, .tab-btn, .scope-btn, .overlay-btn,
+  .seg-table tbody tr td { min-height: 44px; }
+  .nav-tab, .mode-tab, .btn, .tab-btn { display: inline-flex; align-items: center; }
+}
+/* ---- Story view ---- */
+#page-story { max-width: 1200px; margin-left: auto; margin-right: auto; }
+.story-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.story-title { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.story-live { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--bg-primary); background: var(--accent-amber); padding: 5px 11px; border-radius: var(--radius-pill); }
+.story-cta { padding: 11px 18px; min-height: 44px; background: var(--accent-electric); color: var(--bg-primary); border: none; border-radius: var(--radius-pill); font-family: var(--font-sans); font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: var(--glow-electric); }
+.beats { position: relative; }
+.beat-track { display: flex; transition: transform 0.45s var(--ease-out); }
+.beat { min-width: 100%; box-sizing: border-box; padding: 4px; }
+/* Inside the kiosk slide, beats sit side-by-side instead of one-per-view. */
+.kiosk-slide .beat-track { flex-wrap: wrap; }
+.kiosk-slide .beat { min-width: 0; flex: 1 1 220px; }
+.beat-card { border-radius: var(--radius-lg); border: 1px solid var(--border-default); background: var(--bg-secondary); background-image: var(--lift-1); padding: 22px; min-height: 230px; }
+.beat-card.b1 { box-shadow: 0 0 0 1px rgba(255,93,122,0.18); }
+.beat-card.b2 { box-shadow: var(--glow-amber); }
+.beat-card.b3 { box-shadow: var(--glow-electric); }
+.beat-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
+.beat-card.b1 .beat-kicker { color: var(--accent-red); }
+.beat-card.b2 .beat-kicker { color: var(--accent-amber); }
+.beat-card.b3 .beat-kicker { color: var(--accent-electric); }
+.beat-h { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 8px 0 10px; }
+.beat-body { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.beat-flow { font-family: var(--font-mono); font-size: 26px; color: var(--accent-electric); text-align: center; margin: 14px 0; }
+.beat-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0; }
+.beat-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary); font-size: 18px; cursor: pointer; }
+.beat-dots { display: flex; gap: 8px; }
+.beat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); cursor: pointer; }
+.beat-dot.active { background: var(--accent-amber); transform: scale(1.3); }
+.impact-strip { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 10px; }
+.impact-card { border-radius: var(--radius-lg); border: 1px solid var(--border-default); background: var(--bg-elevated); background-image: var(--lift-1); padding: 16px 18px; }
+.impact-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+.impact-big { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.05; margin: 4px 0; }
+.impact-amber { color: var(--accent-amber); text-shadow: 0 0 22px rgba(255,181,71,0.25); }
+.impact-electric { color: var(--accent-electric); text-shadow: 0 0 22px rgba(124,248,255,0.25); }
+.impact-sub { font-family: var(--font-mono); font-size: 11px; color: var(--accent-green); }
+.impact-proj { color: var(--text-muted); }
+@media (max-width: 720px) { .impact-strip { grid-template-columns: 1fr; } }
+.cnode-metric .ml { cursor: help; }
+</style>
+<style id="p2-features">
+/* ============================================================
+   P2: Arc gauge · Value flash · Waiting state · 3-tab reorganization
+   ============================================================ */
+
+/* ---- Arc gauge (replaces flat supercap bar) ---- */
+.arc-gauge-wrap { margin: 8px 0 6px; }
+.arc-gauge-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; cursor: help; border-bottom: 1px dotted var(--border-default); display: inline-block; }
+.arc-fill { transition: stroke-dashoffset 0.65s var(--ease-out), stroke 0.3s; }
+@keyframes arcPulse {
+  0%,100% { filter: drop-shadow(0 0 3px currentColor); }
+  50%      { filter: drop-shadow(0 0 9px currentColor) drop-shadow(0 0 16px currentColor); }
+}
+.arc-rising .arc-fill { animation: arcPulse 1.6s ease-in-out infinite; }
+.arc-vcap-row { text-align: center; padding: 3px 0 2px; }
+.arc-vcap-row .arc-v { font-family: var(--font-mono); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.arc-vcap-row .arc-u { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: 2px; }
+.arc-mwh { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; }
+
+/* ---- Value flash on every update (300 ms amber burst) ---- */
+@keyframes valFlash {
+  0%   { color: var(--accent-amber) !important; text-shadow: 0 0 10px rgba(255,181,71,0.7); }
+  70%  { color: var(--accent-amber) !important; }
+  100% { text-shadow: none; }
+}
+.val-flash { animation: valFlash 300ms ease-out forwards; }
+
+/* ---- Waiting state (no real data yet) ---- */
+.waiting-card { padding: 36px 24px 30px; background: var(--bg-secondary); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); display: none; text-align: center; }
+.waiting-card.show { display: block; animation: pageIn 0.4s var(--ease-out) both; }
+.waiting-scan { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; border: 3px solid var(--accent-amber); border-top-color: transparent; animation: spin 1.1s linear infinite; position: relative; }
+.waiting-scan::after { content: ''; position: absolute; top: 9px; left: 9px; right: 9px; bottom: 9px; border-radius: 50%; border: 2px solid rgba(255,181,71,0.32); animation: pulse 2s ease-in-out infinite; }
+.waiting-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.waiting-sub   { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-bottom: 18px; }
+.waiting-checks { display: flex; flex-direction: column; gap: 8px; max-width: 380px; margin: 0 auto; text-align: left; }
+.wcheck { display: flex; align-items: flex-start; gap: 10px; font-family: var(--font-mono); font-size: 11px; padding: 8px 12px; border-radius: var(--radius-md); color: var(--text-secondary); }
+.wcheck-ok  { background: rgba(76,213,150,0.10);  border: 1px solid rgba(76,213,150,0.28);  color: var(--accent-green); }
+.wcheck-err { background: rgba(255,93,122,0.10);  border: 1px solid rgba(255,93,122,0.28);  color: var(--accent-red); }
+.wcheck-tip { background: rgba(124,248,255,0.06); border: 1px solid rgba(124,248,255,0.16); }
+.wcheck-unk { background: rgba(255,181,71,0.07);  border: 1px solid rgba(255,181,71,0.22); }
+.wcheck-ico { font-weight: 700; flex-shrink: 0; width: 16px; text-align: center; }
+.wcheck b { color: var(--accent-electric); }
+
+/* ---- Cloud KPI strip (Overview tab top) ---- */
+.cloud-kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+@media (max-width: 900px) { .cloud-kpi-grid { grid-template-columns: repeat(2,1fr); } }
+.cloud-kpi { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 18px 20px; position: relative; overflow: hidden; transition: border-color 0.22s; }
+.cloud-kpi:hover { border-color: var(--border-strong); }
+.cloud-kpi::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(130% 80% at 100% 0%, var(--cki-glow, rgba(255,181,71,0.08)), transparent 55%); }
+.cloud-kpi-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.cloud-kpi-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.cloud-kpi-val { font-family: var(--font-display); font-size: 36px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cloud-kpi-unit { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); margin-left: 5px; }
+.cloud-kpi-sub { font-family: var(--font-mono); font-size: 10px; margin-top: 10px; color: var(--text-muted); line-height: 1.5; }
+
+/* ---- Mini vib chart ---- */
+.mini-vib-chart { position: relative; height: 72px; background: var(--bg-tertiary); border-radius: 6px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border-default); }
+.mini-vib-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---- Sensor chip grid (Sensors tab) ---- */
+.sensor-chip-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 12px; }
+@media (max-width: 600px) { .sensor-chip-grid { grid-template-columns: repeat(2,1fr); } }
+.sensor-chip { background: var(--bg-tertiary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 11px 14px; }
+.sensor-chip-key { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+.sensor-chip-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sensor-chip-unit { font-size: 10px; color: var(--text-secondary); margin-left: 3px; }
+
+/* ---- System status panel ---- */
+.sys-status-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 600px) { .sys-status-grid { grid-template-columns: 1fr; } }
+.sys-stat { background: var(--bg-tertiary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 14px 16px; }
+.sys-stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.sys-stat-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-amber); }
+.sys-stat-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+.sys-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-default); }
+
+/* ---- Node selector ---- */
+.node-selector { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.node-sel-btn { padding: 6px 13px; background: var(--bg-tertiary); border: 1px solid var(--border-default); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+.node-sel-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.node-sel-btn.active { background: var(--accent-amber); color: var(--bg-primary); border-color: var(--accent-amber); }
 </style>
 </head>
 <body>
@@ -740,17 +921,15 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       <div class="brand-mark"><svg width="16" height="16"><use href="#i-bolt"/></svg></div>
       <div class="brand-text">
         <div class="brand-name">PIEZORAIL</div>
-        <div class="brand-sub">Live Monitor v4 · ESP32-S3 Gateway</div>
+        <div class="brand-sub">Structural Health Monitor · ESP32-S3</div>
+        <div class="brand-tagline">Piezoelectric energy harvesting</div>
       </div>
     </div>
     <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" data-page="dashboard" data-i18n="nav_dashboard">Dashboard</button>
-      <button class="nav-tab" data-page="monitor" data-i18n="nav_monitor">Monitor</button>
-      <button class="nav-tab" data-page="insights" data-i18n="nav_insights">AI Insights</button>
-      <button class="nav-tab" data-page="sensors" data-i18n="nav_sensors">Sensors</button>
-      <button class="nav-tab" data-page="reports" data-i18n="nav_reports">Reports</button>
-      <button class="nav-tab" data-page="waveform">Waveform</button>
-      <button class="nav-tab" data-page="track3d">3D Track</button>
+      <button class="nav-tab" data-page="story">Story</button>
+      <button class="nav-tab active" data-page="dashboard">Overview</button>
+      <button class="nav-tab" data-page="sensor-live">Sensors</button>
+      <button class="nav-tab" data-page="settings">System</button>
     </div>
   </div>
   <div class="nav-status">
@@ -760,9 +939,12 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       <button class="nav-ctrl-btn" id="notifBtn" onclick="toggleNotifications()" title="Toggle Alerts" aria-label="Alerts"><svg><use href="#i-bell"/></svg></button>
       <button class="nav-ctrl-btn" onclick="goPage('settings')" title="Settings" data-page="settings" aria-label="Settings"><svg><use href="#i-cog"/></svg></button>
     </div>
-    <div class="status-pill">
+    <div class="status-pill" id="statusPill">
       <div class="status-dot" id="statusDot"></div>
-      <span id="statusText">SIMULATION</span>
+      <div class="status-pill-text">
+        <span class="status-pill-mode" id="statusText">SIMULATION</span>
+        <span class="status-pill-age" id="statusAge">no data yet</span>
+      </div>
     </div>
     <div class="clock-display" id="clock">--:--:--</div>
   </div>
@@ -789,13 +971,18 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
   Real-time railway structural health monitor powered by <b>piezoelectric energy harvesting</b>
 </div>
 
-<div class="alert-banner" id="alertBanner">
-  <div class="alert-banner-icon" id="alertIcon"><svg><use href="#i-warn"/></svg></div>
-  <div class="alert-banner-text">
-    <div class="alert-banner-title" id="alertTitle">THRESHOLD EXCEEDED</div>
-    <div class="alert-banner-msg" id="alertMsg"></div>
+<div class="alert-banner" id="alertBanner" role="alert" aria-live="assertive">
+  <div class="alert-banner-inner">
+    <div class="alert-banner-icon" id="alertIcon"><svg><use href="#i-warn"/></svg></div>
+    <div class="alert-banner-text">
+      <div class="alert-banner-title">
+        <span id="alertTitle">THRESHOLD EXCEEDED</span>
+        <span class="alert-banner-ts" id="alertTs"></span>
+      </div>
+      <div class="alert-banner-msg" id="alertMsg"></div>
+    </div>
+    <div class="alert-banner-close" onclick="dismissAlert()" aria-label="Dismiss"><svg width="14" height="14"><use href="#i-x"/></svg></div>
   </div>
-  <div class="alert-banner-close" onclick="dismissAlert()" aria-label="Dismiss"><svg width="14" height="14"><use href="#i-x"/></svg></div>
 </div>
 
 <div class="main-wrap">
@@ -807,13 +994,41 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       <span class="cloud-badge" id="cloudBadge">Connecting…</span>
       <span class="cloud-seen" id="cloudPollSeen">polling /api/latest.php · every 2 s</span>
     </div>
+    <div class="trust-row" aria-label="validation">
+      <span class="trust-chip">Field-validated <b>r=0.87</b></span>
+      <span class="trust-chip">30-day correlation</span>
+      <span class="trust-chip"><b>568 mW</b>/unit peak</span>
+      <span class="trust-chip">Dual-IMU + thermal</span>
+    </div>
     <div class="cloud-anomaly" id="cloudAnomaly">
-      <div class="ca-title"><svg width="20" height="20"><use href="#i-warn"/></svg> Structural Anomaly Detected</div>
+      <div class="ca-head">
+        <div class="ca-title"><svg width="20" height="20"><use href="#i-warn"/></svg> ⚠ Structural Anomaly Detected</div>
+        <span class="ca-ts" id="cloudAnomalyTs"></span>
+      </div>
+      <div class="ca-badges" id="cloudAnomalyBadges"></div>
       <div class="ca-list" id="cloudAnomalyList"></div>
     </div>
-    <div class="cloud-nodes" id="cloudNodes">
-      <div class="cloud-empty">Waiting for live data from piezorail.online…</div>
+    <!-- Waiting state — shown when no real data has arrived yet -->
+    <div id="waitingCard" class="waiting-card">
+      <div class="waiting-scan"></div>
+      <div class="waiting-title">Waiting for Sensor Node</div>
+      <div class="waiting-sub">PiezoRail gateway is listening on ESP-NOW · no packets received yet</div>
+      <div class="waiting-checks">
+        <div class="wcheck wcheck-unk" id="wcheckServer">
+          <span class="wcheck-ico">?</span><span>Checking piezorail.online server…</span>
+        </div>
+        <div class="wcheck wcheck-tip">
+          <span class="wcheck-ico">i</span><span>For local access connect to WiFi <b>PiezoRail-v5</b> → 192.168.4.1</span>
+        </div>
+        <div class="wcheck wcheck-unk" id="wcheckNode">
+          <span class="wcheck-ico">?</span><span>Node transmitting — unknown until first packet arrives</span>
+        </div>
+        <div class="wcheck wcheck-tip">
+          <span class="wcheck-ico">i</span><span>Verify ESP-NOW channel at <b>192.168.4.1/channel</b></span>
+        </div>
+      </div>
     </div>
+    <div class="cloud-nodes" id="cloudNodes"></div>
   </div>
 
   <div class="input-panel">
@@ -890,6 +1105,31 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       <div class="scenario-timeline" id="scenarioTimeline"></div>
     </div>
   </div>
+  <div class="page" id="page-story">
+    <div class="story-head">
+      <div class="story-title">PiezoRail — Self-Powered Rail Health Monitoring</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="story-live">● LIVE DEMO</span>
+        <button class="story-cta" onclick="goPage('dashboard')">Explore live dashboard →</button>
+      </div>
+    </div>
+    <div class="beats">
+      <div class="beat-track" id="beatTrack"></div>
+      <div class="beat-nav">
+        <button class="beat-arrow" onclick="storyGo(-1)" aria-label="Previous">‹</button>
+        <div class="beat-dots" id="beatDots"></div>
+        <button class="beat-arrow" onclick="storyGo(1)" aria-label="Next">›</button>
+      </div>
+    </div>
+    <div class="impact-strip" id="impactStrip"></div>
+    <div class="trust-row" style="margin-top:12px">
+      <span class="trust-chip">Field-validated <b>r=0.87</b></span>
+      <span class="trust-chip">30-day correlation</span>
+      <span class="trust-chip"><b>568 mW</b>/unit peak</span>
+      <span class="trust-chip">Dual-IMU + thermal</span>
+    </div>
+  </div>
+
   <div class="page active" id="page-dashboard">
     <div class="page-header">
       <div>
@@ -907,6 +1147,43 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       <div style="flex:1; position:relative; z-index:1;">
         <div class="ai-title">AI System Summary</div>
         <div class="ai-msg" id="aiMsg">Initializing system summary…</div>
+      </div>
+    </div>
+
+    <!-- Cloud KPI strip — live data from piezorail.online polling -->
+    <div class="cloud-kpi-grid" id="cloudKpiGrid">
+      <div class="cloud-kpi" style="--cki-glow:rgba(255,181,71,0.09)">
+        <div class="cloud-kpi-label"><span class="cloud-kpi-dot" style="color:var(--accent-amber)"></span>Vibration</div>
+        <div class="cloud-kpi-val"><span id="kpiVib">--</span><span class="cloud-kpi-unit">g</span></div>
+        <div class="cloud-kpi-sub" id="kpiVibSub">MPU6050 lateral amplitude · Limit 0.50 g</div>
+      </div>
+      <div class="cloud-kpi" style="--cki-glow:rgba(76,213,150,0.09)">
+        <div class="cloud-kpi-label"><span class="cloud-kpi-dot" style="color:var(--accent-green)"></span>Energy</div>
+        <div class="cloud-kpi-val"><span id="kpiEnergy">--</span><span class="cloud-kpi-unit">mWh</span></div>
+        <div class="cloud-kpi-sub" id="kpiEnergySub">½ × 1F × V² · avg stored per node</div>
+      </div>
+      <div class="cloud-kpi" style="--cki-glow:rgba(192,132,252,0.09)">
+        <div class="cloud-kpi-label"><span class="cloud-kpi-dot" style="color:var(--accent-purple)"></span>Temperature</div>
+        <div class="cloud-kpi-val"><span id="kpiTemp">--</span><span class="cloud-kpi-unit">°C</span></div>
+        <div class="cloud-kpi-sub" id="kpiTempSub">DS18B20 rail temperature · Limit 75 °C</div>
+      </div>
+      <div class="cloud-kpi" style="--cki-glow:rgba(124,248,255,0.09)">
+        <div class="cloud-kpi-label"><span class="cloud-kpi-dot" style="color:var(--accent-electric)"></span>Signal</div>
+        <div class="cloud-kpi-val"><span id="kpiRssi">--</span><span class="cloud-kpi-unit">dBm</span></div>
+        <div class="cloud-kpi-sub" id="kpiRssiSub">ESP-NOW RSSI average across nodes</div>
+      </div>
+    </div>
+
+    <!-- Mini vibration chart — last 60 packets of amp_mpu -->
+    <div class="card" id="miniVibCard" style="margin-bottom:22px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><svg class="ico"><use href="#i-pulse"/></svg>Lateral Vibration — Last 60 Packets</div>
+          <div class="card-subtitle" id="miniVibSub">amp_mpu across all nodes · dashed line = 0.50 g threshold</div>
+        </div>
+      </div>
+      <div class="mini-vib-chart">
+        <canvas id="miniVibCanvas" class="mini-vib-canvas"></canvas>
       </div>
     </div>
 
@@ -1148,6 +1425,106 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
       </div>
     </div>
   </div><!-- END page-dashboard -->
+
+  <!-- ========== SENSORS (new primary tab, cloud data) ========== -->
+  <div class="page" id="page-sensor-live">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Live Sensors</h1>
+        <div class="page-subtitle">Real-time IMU · DS18B20 temperature · supercap · per-node cloud data from piezorail.online</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn" onclick="goPage('monitor')"><svg width="14" height="14"><use href="#i-chart"/></svg> Detailed Monitor</button>
+        <button class="btn" onclick="goPage('waveform')"><svg width="14" height="14"><use href="#i-pulse"/></svg> Waveform</button>
+      </div>
+    </div>
+
+    <!-- Node selector -->
+    <div class="node-selector" id="nodeSelectorLive">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">Waiting for cloud data…</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <!-- MPU6050 panel -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><svg class="ico"><use href="#i-radio"/></svg>MPU6050 — Accel + Gyro</div>
+            <div class="card-subtitle">I²C 0x68 · ±2g accel · ±250°/s gyro · 16-bit resolution</div>
+          </div>
+        </div>
+        <div class="sensor-chip-grid">
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel X</div><div class="sensor-chip-val"><span id="sc-mpu-ax">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel Y</div><div class="sensor-chip-val"><span id="sc-mpu-ay">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel Z</div><div class="sensor-chip-val"><span id="sc-mpu-az">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Gyro X</div><div class="sensor-chip-val"><span id="sc-mpu-gx">--</span><span class="sensor-chip-unit">°/s</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Gyro Y</div><div class="sensor-chip-val"><span id="sc-mpu-gy">--</span><span class="sensor-chip-unit">°/s</span></div></div>
+          <div class="sensor-chip" style="border-color:rgba(255,181,71,0.3)"><div class="sensor-chip-key">|a| Lateral</div><div class="sensor-chip-val"><span id="sc-mpu-amp">--</span><span class="sensor-chip-unit">g</span></div></div>
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-default);font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">
+          Lateral vibration = √(ax²+ay²) · Threshold: <span style="color:var(--accent-amber)">0.50 g</span>
+        </div>
+      </div>
+
+      <!-- ADXL345 panel -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><svg class="ico"><use href="#i-target"/></svg>ADXL345 — High-G Shock</div>
+            <div class="card-subtitle">I²C 0x53 · ±16g full-res · 13-bit · shock &amp; motion detection</div>
+          </div>
+        </div>
+        <div class="sensor-chip-grid">
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel X</div><div class="sensor-chip-val"><span id="sc-adxl-ax">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel Y</div><div class="sensor-chip-val"><span id="sc-adxl-ay">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip"><div class="sensor-chip-key">Accel Z</div><div class="sensor-chip-val"><span id="sc-adxl-az">--</span><span class="sensor-chip-unit">g</span></div></div>
+          <div class="sensor-chip" style="grid-column:1/-1;border-color:rgba(255,93,122,0.3)"><div class="sensor-chip-key">|a| Total Shock Magnitude</div><div class="sensor-chip-val"><span id="sc-adxl-amp">--</span><span class="sensor-chip-unit">g</span></div></div>
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-default);font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">
+          Shock magnitude = √(ax²+ay²+az²) · Threshold: <span style="color:var(--accent-red)">2.50 g</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DS18B20 temperature -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><svg class="ico"><use href="#i-thermo"/></svg>DS18B20 — Rail Temperature</div>
+          <div class="card-subtitle">1-Wire · 9-bit · 0.5 °C resolution · anomaly threshold 75 °C</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:12px 0;">
+        <div style="text-align:center;min-width:100px;">
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Rail Temp</div>
+          <div id="sc-temp" style="font-family:var(--font-mono);font-size:48px;font-weight:700;letter-spacing:-0.04em;font-variant-numeric:tabular-nums">--</div>
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--text-muted)">°C</div>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">% of threshold (75 °C limit)</div>
+          <div class="cnode-thr-bar" style="height:9px;"><i id="sc-temp-bar" style="display:block;height:100%;border-radius:999px;transition:width 0.4s,background 0.3s;width:0%"></i></div>
+          <div id="sc-temp-pct" style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-top:5px;">-- of limit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced analysis links -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><svg class="ico"><use href="#i-grid"/></svg>Advanced Analysis Tools</div>
+          <div class="card-subtitle">Additional monitoring and visualization pages</div>
+        </div>
+      </div>
+      <div class="sys-links">
+        <button class="btn" onclick="goPage('monitor')"><svg width="14" height="14"><use href="#i-chart"/></svg> Real-time Monitor</button>
+        <button class="btn" onclick="goPage('waveform')"><svg width="14" height="14"><use href="#i-pulse"/></svg> Waveform &amp; FFT</button>
+        <button class="btn" onclick="goPage('track3d')"><svg width="14" height="14"><use href="#i-target"/></svg> 3D Track View</button>
+        <button class="btn" onclick="goPage('sensors')"><svg width="14" height="14"><use href="#i-radio"/></svg> Sensor Management</button>
+        <button class="btn" onclick="goPage('insights')"><svg width="14" height="14"><use href="#i-bot"/></svg> AI Insights</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ========== MONITOR ========== -->
   <div class="page" id="page-monitor">
@@ -1486,12 +1863,53 @@ html.light .nav-tab.active { color: var(--bg-secondary); background: var(--text-
   <div class="page" id="page-settings">
     <div class="page-header">
       <div>
-        <h1 class="page-title" data-i18n="settings_title">Settings</h1>
-        <div class="page-subtitle" data-i18n="settings_sub">Sensor thresholds · connection · notifications · display preferences</div>
+        <h1 class="page-title">System</h1>
+        <div class="page-subtitle">Cloud connection · gateway status · packet statistics · settings &amp; configuration</div>
       </div>
       <div class="page-actions">
-        <button class="btn danger" onclick="resetSettings()" data-i18n="settings_reset">↻ RESET TO DEFAULT</button>
-        <button class="btn primary" onclick="saveSettings()" data-i18n="settings_save">💾 SAVE SETTINGS</button>
+        <button class="btn danger" onclick="resetSettings()">↻ RESET TO DEFAULT</button>
+        <button class="btn primary" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+      </div>
+    </div>
+
+    <!-- Cloud & Connection Status (node selector, SD/MQTT/packet stats) -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><svg class="ico"><use href="#i-radio"/></svg>Cloud Connection &amp; Gateway Status</div>
+          <div class="card-subtitle">piezorail.online · real-time gateway → cloud data pipeline</div>
+        </div>
+      </div>
+      <div class="sys-status-grid">
+        <div class="sys-stat">
+          <div class="sys-stat-label">Server Status</div>
+          <div class="sys-stat-val" id="sysServerStatus">—</div>
+          <div class="sys-stat-sub" id="sysServerSub">Polling /api/latest.php every 2 s</div>
+        </div>
+        <div class="sys-stat">
+          <div class="sys-stat-label">Active Nodes</div>
+          <div class="sys-stat-val" id="sysNodeCount">—</div>
+          <div class="sys-stat-sub" id="sysNodeSub">No nodes seen yet</div>
+        </div>
+        <div class="sys-stat">
+          <div class="sys-stat-label">Last Update</div>
+          <div class="sys-stat-val" id="sysLastUpdate" style="font-size:15px;line-height:1.3">—</div>
+          <div class="sys-stat-sub">piezorail.online/api/latest.php</div>
+        </div>
+      </div>
+      <!-- Node selector with channel info -->
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Node Selector</div>
+      <div class="node-selector" id="nodeSelectorSystem">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">Waiting for cloud data…</span>
+      </div>
+      <!-- Quick links -->
+      <div class="sys-links">
+        <button class="btn" onclick="goPage('insights')"><svg width="14" height="14"><use href="#i-bot"/></svg> AI Insights</button>
+        <button class="btn" onclick="goPage('reports')"><svg width="14" height="14"><use href="#i-chart"/></svg> Reports</button>
+        <button class="btn" onclick="goPage('sensors')"><svg width="14" height="14"><use href="#i-radio"/></svg> Sensor Management</button>
+        <button class="btn" onclick="goPage('monitor')"><svg width="14" height="14"><use href="#i-pulse"/></svg> Advanced Monitor</button>
+        <button class="btn" onclick="goPage('waveform')"><svg width="14" height="14"><use href="#i-pulse"/></svg> Waveform &amp; FFT</button>
+        <button class="btn" onclick="goPage('track3d')"><svg width="14" height="14"><use href="#i-target"/></svg> 3D Track</button>
       </div>
     </div>
 
@@ -1862,6 +2280,37 @@ const segments = ['A','B','C','D','E','F','G','H'];
 const TRACK = { startX: 60, endX: 1140, topY: 100, botY: 160, segWidth: 135, trackWidth: 1080 };
 
 /* ============ INIT ============ */
+// Tap a metric label to show its meaning as a toast (touch has no hover).
+function explain(text) { if (typeof showToast === 'function') showToast('ⓘ ' + text); }
+
+// Booth idle watcher — after inactivity, auto-return to the kiosk loop so the
+// stand resets itself between judges. Any interaction resets the timer; while
+// the kiosk is already active the timer does not re-trigger.
+const IDLE_MS = 90000;  // 90s
+let _idleTimer = null;
+function resetIdleTimer() {
+  if (_idleTimer) clearTimeout(_idleTimer);
+  _idleTimer = setTimeout(() => { if (!kiosk.active) enterKiosk(); }, IDLE_MS);
+}
+function initIdleKiosk() {
+  ['click', 'keydown', 'touchstart', 'mousemove', 'wheel'].forEach(ev =>
+    document.addEventListener(ev, resetIdleTimer, { passive: true }));
+  resetIdleTimer();
+}
+
+// Validated PiezoRail figures — single source of truth for impact framing.
+// Only these may be shown as measured; derived aggregates are labelled "projected".
+const PIEZO = {
+  peakPerUnitMw: 568,        // validated
+  harvestPerNodeWhDay: 3.6,  // validated
+  networkKm: 6000,           // target network length
+  co2TonsPerYear: 1300,      // ">" — Indonesia grid average emission factor
+  correlation: 0.87,         // r, 30-day field validation
+  validationDays: 30
+};
+// Compact number formatter (1300 -> "1,300").
+function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+
 function init() {
   initSensors();
   initTimeline();
@@ -1877,6 +2326,7 @@ function init() {
   startSimulation();
   buildTrackTies();
   renderDashboard();
+  initIdleKiosk();
   // Cloud polling is started at the BOOT block (after its const/state setup).
 }
 
@@ -1896,9 +2346,9 @@ function goPage(name) {
   pageEl.classList.add('active');
 
   // Geographic map lives at the BOTTOM of whichever section is open.
-  // One shared Leaflet instance re-attaches to the active page (skip Settings).
+  // One shared Leaflet instance re-attaches to the active page (skip Settings, sensor-live, story).
   const mapSection = document.getElementById('mapSection');
-  if (mapSection && name !== 'settings') {
+  if (mapSection && name !== 'settings' && name !== 'story' && name !== 'sensor-live') {
     pageEl.appendChild(mapSection);                       // move to bottom of this section
     if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 80);
     else initMap();                                       // lazy-init on first appearance
@@ -1906,13 +2356,15 @@ function goPage(name) {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === name));
   document.querySelectorAll('.nav-ctrl-btn[data-page]').forEach(b => b.classList.toggle('active-page', b.dataset.page === name));
   if (name === 'dashboard') renderDashboard();
+  else if (name === 'story') renderStory();
   else if (name === 'monitor') renderMonitor();
   else if (name === 'insights') renderInsights();
   else if (name === 'sensors') renderSensorsPage();
   else if (name === 'reports') renderReports();
   else if (name === 'waveform') { startScopeLoop(); }
   else if (name === 'track3d') { init3DTrack(); }
-  else if (name === 'settings') renderSettingsPage();
+  else if (name === 'settings') { renderSettingsPage(); renderSystemPage(); }
+  else if (name === 'sensor-live') renderSensorLive();
   // Only scroll-to-top on actual page change. Re-clicking same tab keeps scroll position.
   if (prev !== name) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -3511,14 +3963,17 @@ function triggerAlert(level, sensorName, message) {
   const banner = document.getElementById('alertBanner');
   const title = document.getElementById('alertTitle');
   const msg = document.getElementById('alertMsg');
+  const ts = document.getElementById('alertTs');
   if (banner && title && msg) {
     banner.className = 'alert-banner' + (level === 'warn' ? ' warn' : '');
     title.textContent = level === 'warn' ? 'THRESHOLD WARNING' : 'CRITICAL ALERT';
-    document.getElementById('alertIcon').textContent = level === 'warn' ? '⚠' : '🚨';
+    if (ts) ts.textContent = new Date().toLocaleTimeString();
+    document.getElementById('alertIcon').innerHTML = '<svg><use href="#i-warn"/></svg>';
     msg.textContent = sensorName + ' · ' + message;
     banner.classList.add('show');
     clearTimeout(state.alertBannerTimeout);
-    state.alertBannerTimeout = setTimeout(dismissAlert, 6000);
+    // Only auto-dismiss warnings; critical alerts stay until manually dismissed
+    if (level === 'warn') state.alertBannerTimeout = setTimeout(dismissAlert, 8000);
   }
   // Browser notification
   const notifOn = document.getElementById('set_notif')?.checked;
@@ -4676,10 +5131,102 @@ function boostScopeOnTrain() { scope.trainAmp = 0.9; }
 /* ============================================================
    KIOSK / PRESENTATION MODE
    ============================================================ */
+let storyBeat = 0;
+function renderStory() {
+  const track = document.getElementById('beatTrack');
+  const dots  = document.getElementById('beatDots');
+  const strip = document.getElementById('impactStrip');
+  if (!track) return;
+  track.innerHTML = storyBeatsHTML();
+  const n = track.children.length;
+  if (storyBeat >= n) storyBeat = 0;
+  track.style.transform = 'translateX(' + (-storyBeat * 100) + '%)';
+  dots.innerHTML = Array.from({ length: n }, (_, i) =>
+    '<div class="beat-dot' + (i === storyBeat ? ' active' : '') + '" onclick="storyGoTo(' + i + ')"></div>').join('');
+  strip.innerHTML = impactStripHTML();
+  bindStorySwipe();
+}
+function storyGoTo(i) {
+  const track = document.getElementById('beatTrack');
+  if (!track) return;
+  const n = track.children.length || 3;
+  storyBeat = (i + n) % n;
+  track.style.transform = 'translateX(' + (-storyBeat * 100) + '%)';
+  document.querySelectorAll('#beatDots .beat-dot').forEach((d, j) => d.classList.toggle('active', j === storyBeat));
+}
+function storyGo(dir) { storyGoTo(storyBeat + dir); }
+let _storyTouchX = null, _storySwipeBound = false;
+function bindStorySwipe() {
+  if (_storySwipeBound) return;
+  const beats = document.querySelector('#page-story .beats');
+  if (!beats) return;
+  beats.addEventListener('touchstart', e => { _storyTouchX = e.changedTouches[0].clientX; }, { passive: true });
+  beats.addEventListener('touchend', e => {
+    if (_storyTouchX === null) return;
+    const dx = e.changedTouches[0].clientX - _storyTouchX;
+    if (Math.abs(dx) > 40) storyGo(dx < 0 ? 1 : -1);
+    _storyTouchX = null;
+  }, { passive: true });
+  _storySwipeBound = true;
+}
+
+// Shared "Self-Powered Story" beat content — reused by #page-story and the kiosk.
+function storyBeatsHTML() {
+  return [
+    { cls: 'b1', kicker: '① THE PROBLEM', h: 'Rail faults stay invisible',
+      body: 'Structural monitoring needs power and wiring along remote track — so most rail goes unmonitored, and early-stage faults are missed.',
+      extra: '<div class="beat-flow">🚆 ⚠️</div>' },
+    { cls: 'b2', kicker: '② THE INNOVATION', h: 'Vibration → power',
+      body: 'A PZT piezo transducer + LTC3588 harvests train vibration into a 1F supercap — up to <b>' + PIEZO.peakPerUnitMw + ' mW</b>/unit. The node runs on <b style="color:var(--accent-green)">zero grid power</b>.',
+      extra: '<div class="beat-flow">〰️ → ⚡ → 🔋</div>' },
+    { cls: 'b3', kicker: '③ THE PROOF', h: 'Live + validated',
+      body: 'Dual-IMU + thermal sensing, on-device anomaly thresholds and FFT — streaming live to this dashboard, field-validated at <b>r=' + PIEZO.correlation + '</b> over ' + PIEZO.validationDays + ' days.',
+      extra: '<div class="trust-row" style="justify-content:center">' +
+             '<span class="trust-chip">r=' + PIEZO.correlation + '</span>' +
+             '<span class="trust-chip">' + PIEZO.validationDays + '-day</span></div>' }
+  ].map(b =>
+    '<div class="beat"><div class="beat-card ' + b.cls + '">' +
+      '<div class="beat-kicker">' + b.kicker + '</div>' +
+      '<div class="beat-h">' + b.h + '</div>' + b.extra +
+      '<div class="beat-body">' + b.body + '</div>' +
+    '</div></div>'
+  ).join('');
+}
+// Impact strip content (validated figures + one clearly-labelled live demo number).
+function impactStripHTML() {
+  const live = activeNodeCount();
+  return '' +
+    '<div class="impact-card">' +
+      '<div class="impact-label">Harvest per active node</div>' +
+      '<div class="impact-big impact-amber">' + PIEZO.harvestPerNodeWhDay.toFixed(1) +
+        '<span style="font-size:14px;color:var(--accent-electric)"> Wh/day</span></div>' +
+      '<div class="impact-sub impact-proj">projected across ' + fmtNum(PIEZO.networkKm) +
+        ' km network · &gt;' + fmtNum(PIEZO.co2TonsPerYear) + ' t CO₂/yr avoided (Indonesia grid factor)</div>' +
+    '</div>' +
+    '<div class="impact-card">' +
+      '<div class="impact-label">Self-powered nodes</div>' +
+      '<div class="impact-big impact-electric">' + live + '/8</div>' +
+      '<div class="impact-sub">● off-grid</div>' +
+    '</div>';
+}
+// Number of nodes contributing (real data if present, else simulated active sensors).
+function activeNodeCount() {
+  const real = state.sensors.filter(s => s.hasRealData).length;
+  if (real > 0) return real;
+  return state.sensors.filter(s => s.status === 'active' || s.status === 'warning').length;
+}
+
 const kiosk = { active: false, slide: 0, auto: true, intervalId: null, progressId: null, timeLeft: 12, slideDuration: 12 };
 
 function buildKioskSlides() {
   return [
+    {
+      name: '🎬 Self-Powered Story',
+      render: () => `
+        <div class="kiosk-slide-title">PiezoRail — Self-Powered Rail Health Monitoring</div>
+        <div class="beats"><div class="beat-track" style="transform:none;flex-wrap:wrap;gap:14px">${storyBeatsHTML()}</div></div>
+        <div class="impact-strip" style="margin-top:16px">${impactStripHTML()}</div>`
+    },
     {
       name: '📍 Overview',
       render: () => `
@@ -5252,7 +5799,7 @@ const CLOUD_API = '/api/latest.php';      // relative — same origin as dashboa
 const CLOUD_POLL_MS = 2000;
 // Receiver-side anomaly thresholds (mirror PiezoRail_Receiver_v5.ino)
 const CLOUD_THR = { vib: 0.50, shock: 2.50, temp: 75.0, vcap: 2.20 };
-state.cloud = { nodes: {}, online: false, pollId: null, ageId: null };
+state.cloud = { nodes: {}, online: false, pollId: null, ageId: null, prevVals: {}, vibHist: [] };
 
 function nodeLabel(n) { return 'Node ' + String(parseInt(n) || 0).padStart(4, '0'); }
 function segForNode(n) { return ['A','A','B','B','C','C','D','D'][(parseInt(n)||1)-1] || '—'; }
@@ -5263,6 +5810,17 @@ function setCloudBadge(online) {
   state.cloud.online = online;
   b.className = 'cloud-badge ' + (online ? 'online' : 'offline');
   b.textContent = online ? 'Server online' : 'Server offline';
+  // Update waiting card server check
+  const wcs = document.getElementById('wcheckServer');
+  if (wcs) {
+    wcs.className = 'wcheck ' + (online ? 'wcheck-ok' : 'wcheck-err');
+    wcs.innerHTML = `<span class="wcheck-ico">${online ? '✓' : '✕'}</span><span>${online ? 'piezorail.online is online — waiting for first packet' : 'Server offline — check network connection'}</span>`;
+  }
+  // Update system page status
+  const srvEl = document.getElementById('sysServerStatus');
+  if (srvEl) { srvEl.textContent = online ? 'ONLINE' : 'OFFLINE'; srvEl.style.color = online ? 'var(--accent-green)' : 'var(--accent-red)'; }
+  const srvSub = document.getElementById('sysServerSub');
+  if (srvSub) srvSub.textContent = online ? 'piezorail.online responding' : 'Server unreachable — retrying every 2 s';
 }
 
 async function pollCloud() {
@@ -5285,10 +5843,12 @@ async function pollCloud() {
       feedDashboardFromCloud(n, e);   // update the rest of the dashboard
     });
     renderCloudNodes();
+    updateStatusPillAge();
   } catch (err) {
     setCloudBadge(false);
     document.getElementById('cloudPollSeen').textContent = 'server unreachable · retrying every 2 s';
     renderCloudNodes();   // keep cards, let "last seen" age out
+    updateStatusPillAge();
   }
 }
 
@@ -5304,6 +5864,8 @@ function feedDashboardFromCloud(n, e) {
   };
   // processIncomingData sets hasRealData = true for the matching node
   processIncomingData(pkt);
+  // Accumulate vibration history for mini chart (Overview tab)
+  updateVibHistory(e);
 }
 
 // Which thresholds did a node exceed, and by how much?
@@ -5321,61 +5883,377 @@ function cloudExceeded(e) {
 function renderCloudNodes() {
   const wrap = document.getElementById('cloudNodes');
   const ids = Object.keys(state.cloud.nodes).map(Number).sort((a,b)=>a-b);
-  if (!ids.length) {
-    wrap.innerHTML = '<div class="cloud-empty">Waiting for live data from piezorail.online…</div>';
+  const hasData = ids.length > 0;
+
+  // Show / hide waiting card
+  const waitCard = document.getElementById('waitingCard');
+  if (waitCard) waitCard.classList.toggle('show', !hasData);
+  if (!hasData) {
+    wrap.innerHTML = '';
     document.getElementById('cloudAnomaly').classList.remove('on');
     return;
   }
+
+  // Snapshot previous values for flash detection
+  if (!state.cloud.prevVals) state.cloud.prevVals = {};
+  const snap = {};
+  ids.forEach(n => { if (state.cloud.prevVals[n]) snap[n] = state.cloud.prevVals[n]; });
+
+  // Track which fields changed per node (for flash)
+  const flashMap = {};
+
+  const arcLen = 169.6; // π × 54 for the semi-circle arc
   const anomalyLines = [];
+
   wrap.innerHTML = ids.map(n => {
     const rec = state.cloud.nodes[n];
     const e = rec.e;
     const ageS = rec.baseAge + Math.floor((Date.now() - rec.recvAt) / 1000);
     const vcap = parseFloat(e.vcap);
-    const capPct = isNaN(vcap) ? 0 : Math.min(100, Math.max(0, (vcap - 2.0) / (3.6 - 2.0) * 100));
-    const capColor = isNaN(vcap) ? 'var(--text-muted)'
+    const vib  = parseFloat(e.amp_m);
+    const temp = parseFloat(e.temp);
+    const rssi = e.rssi != null ? parseInt(e.rssi) : NaN;
+
+    // Store current values for next render comparison
+    state.cloud.prevVals[n] = { vcap, vib, temp, rssi };
+
+    // Detect value changes for flash animation
+    const prev = snap[n];
+    if (prev) {
+      const changed = [];
+      if (!isNaN(vib)  && vib  !== prev.vib)  changed.push('vib');
+      if (!isNaN(vcap) && vcap !== prev.vcap) changed.push('vcap');
+      if (!isNaN(temp) && temp !== prev.temp) changed.push('temp');
+      if (!isNaN(rssi) && rssi !== prev.rssi) changed.push('rssi');
+      if (changed.length) flashMap[n] = changed;
+    }
+
+    // Arc gauge computation
+    const arcPct    = isNaN(vcap) ? 0 : Math.min(100, Math.max(0, (vcap / 5.0) * 100));
+    const arcOffset = (arcLen * (1 - arcPct / 100)).toFixed(1);
+    const capColor  = isNaN(vcap) ? 'var(--text-muted)'
       : vcap > 3.5 ? 'var(--accent-green)' : vcap >= 2.5 ? 'var(--accent-amber)' : 'var(--accent-red)';
+    const energyMwh = isNaN(vcap) ? '--' : (0.5 * vcap * vcap * 1000 / 3600).toFixed(2);
+
+    // Rising voltage = charging, trigger pulse animation
+    const rising = prev && !isNaN(vcap) && !isNaN(prev.vcap) && vcap > prev.vcap;
+
     const exceeded = cloudExceeded(e);
     const isAnom = (e.anom === true || e.anom === 1 || exceeded.length > 0);
     if (isAnom && exceeded.length) anomalyLines.push({ n, ex: exceeded });
-    const vib = parseFloat(e.amp_m), temp = parseFloat(e.temp);
-    const stale = ageS > 60;
+
+    const stale = ageS > 15 && ageS <= 30;
+    const lost  = ageS > 30;
+
+    // Vibration styling
+    const vibOk    = !isNaN(vib);
+    const vibPct   = vibOk ? Math.min(100, (vib / CLOUD_THR.vib) * 100) : 0;
+    const vibColor = !vibOk ? 'var(--text-muted)'
+      : vib >= CLOUD_THR.vib ? 'var(--accent-red)'
+      : vib >= CLOUD_THR.vib * 0.7 ? 'var(--accent-yellow)'
+      : 'var(--accent-lime)';
+
+    // Temperature styling
+    const tempOk    = !isNaN(temp);
+    const tempColor = !tempOk ? 'var(--text-muted)'
+      : temp >= CLOUD_THR.temp ? 'var(--accent-red)'
+      : temp >= 50 ? 'var(--accent-yellow)' : 'var(--text-primary)';
+
+    const seenClass = lost ? ' lost' : stale ? ' stale' : '';
+    const seenText  = lost
+      ? `⚠ Signal lost ${ageS}s ago — check ESP-NOW channel`
+      : `Last seen: ${ageS}s ago`;
+
     return `
       <div class="cnode${isAnom ? ' alert' : ''}">
         <div class="cnode-top">
           <span class="cnode-id">${nodeLabel(n)}</span>
           <span class="cnode-seg">Seg ${segForNode(n)}</span>
         </div>
-        <div class="cnode-caplabel" title="Supercapacitor voltage from the piezoelectric energy harvester">Supercap charge</div>
-        <div class="cnode-cap"><span class="v" style="color:${capColor}">${isNaN(vcap)?'--':vcap.toFixed(2)}</span><span class="u">V</span></div>
-        <div class="cnode-bar"><i style="width:${capPct}%;background:${capColor}"></i></div>
-        <div class="cnode-metrics">
-          <div class="cnode-metric"><div class="ml" title="amp_mpu — lateral vibration magnitude √(ax²+ay²) from the MPU6050, in g">Vibration</div><div class="mv">${isNaN(vib)?'--':vib.toFixed(2)}<span class="u" style="font-size:9px;color:var(--text-muted)"> g</span></div></div>
-          <div class="cnode-metric"><div class="ml" title="Rail temperature from the DS18B20 sensor, in °C">Temp</div><div class="mv">${isNaN(temp)?'--':temp.toFixed(1)}<span class="u" style="font-size:9px;color:var(--text-muted)"> °C</span></div></div>
-          <div class="cnode-metric"><div class="ml" title="ESP-NOW radio signal strength at the receiver, in dBm">RSSI</div><div class="mv">${e.rssi!=null?e.rssi:'--'}<span class="u" style="font-size:9px;color:var(--text-muted)"> dBm</span></div></div>
+        <!-- PRIMARY METRIC: Lateral Vibration -->
+        <div class="cnode-vib" onclick="explain('Vibration: lateral magnitude √(ax²+ay²) from MPU6050. Threshold: ${CLOUD_THR.vib.toFixed(2)} g')">
+          <div class="cnode-vib-label">Lateral Vibration <span>Limit: ${CLOUD_THR.vib.toFixed(2)} g</span></div>
+          <div class="cnode-vib-val" id="cn${n}-vib" style="color:${vibColor}">${vibOk?vib.toFixed(3):'--'}<span class="u"> g</span></div>
+          <div class="cnode-thr-bar"><i style="width:${vibPct.toFixed(0)}%;background:${vibColor}"></i></div>
+          <div class="cnode-thr-label"><span>${vibOk?vibPct.toFixed(0)+'%':'--'} of limit</span><span style="color:${vibColor}">${!vibOk?'':vib>=CLOUD_THR.vib?'OVER LIMIT':vib>=CLOUD_THR.vib*0.7?'Caution':'Normal'}</span></div>
         </div>
-        <div class="cnode-seen${stale?' stale':''}">Last seen: ${ageS}s ago</div>
+        <!-- SUPERCAP ENERGY — Arc gauge (replaces flat bar) -->
+        <div class="arc-gauge-wrap${rising ? ' arc-rising' : ''}">
+          <span class="arc-gauge-label" onclick="explain('Supercap energy stored from train vibrations. Formula: E = ½ × 1F × V² × 1000/3600 mWh. Range 0–5V. Run threshold: 2.40V.')">Supercap Voltage · 1F</span>
+          <svg viewBox="0 0 120 72" width="100%" style="max-height:80px;display:block;overflow:visible">
+            <path d="M 6 62 A 54 54 0 0 0 114 62" fill="none" stroke="var(--bg-elevated)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 6 62 A 54 54 0 0 0 114 62" fill="none" stroke="${capColor}" stroke-width="10" stroke-linecap="round" class="arc-fill" stroke-dasharray="${arcLen.toFixed(1)}" stroke-dashoffset="${arcOffset}"/>
+            <text x="4"   y="70" font-family="Geist Mono,monospace" font-size="7.5" fill="var(--text-muted)">0</text>
+            <text x="116" y="70" text-anchor="end" font-family="Geist Mono,monospace" font-size="7.5" fill="var(--text-muted)">5V</text>
+          </svg>
+          <div class="arc-vcap-row">
+            <span id="cn${n}-vcap" class="arc-v" style="color:${capColor}">${isNaN(vcap)?'--':vcap.toFixed(2)}</span><span class="arc-u"> V</span>
+          </div>
+          <div class="arc-mwh">${energyMwh} mWh stored</div>
+        </div>
+        <!-- SECONDARY METRICS -->
+        <div class="cnode-metrics">
+          <div class="cnode-metric">
+            <div class="ml" onclick="explain('Rail temperature from DS18B20 sensor. Threshold: ${CLOUD_THR.temp} °C')">Temp</div>
+            <div class="mv" id="cn${n}-temp" style="color:${tempColor}">${tempOk?temp.toFixed(1):'--'}<span class="u" style="font-size:9px;color:var(--text-muted)"> °C</span></div>
+          </div>
+          <div class="cnode-metric dim">
+            <div class="ml" title="ESP-NOW RSSI at receiver">RSSI</div>
+            <div class="mv" id="cn${n}-rssi">${!isNaN(rssi)?rssi:'--'}<span class="u" style="font-size:9px;color:var(--text-muted)"> dBm</span></div>
+          </div>
+        </div>
+        <div class="cnode-seen${seenClass}">${seenText}</div>
         <span class="cnode-flag ${isAnom?'bad':'ok'}">${isAnom?'ANOMALY':'NOMINAL'}</span>
       </div>`;
   }).join('');
 
-  // Full-width anomaly banner — impossible to miss
-  const banner = document.getElementById('cloudAnomaly');
-  const list = document.getElementById('cloudAnomalyList');
+  // Trigger value-flash on changed elements (after innerHTML paint)
+  if (Object.keys(flashMap).length) {
+    requestAnimationFrame(() => {
+      Object.entries(flashMap).forEach(([n, fields]) => {
+        fields.forEach(f => {
+          const el = document.getElementById(`cn${n}-${f}`);
+          if (!el) return;
+          el.classList.remove('val-flash');
+          void el.offsetWidth; // force reflow
+          el.classList.add('val-flash');
+        });
+      });
+    });
+  }
+
+  // Update Cloud KPI strip
+  renderCloudKPIs();
+
+  // Full-width anomaly banner
+  const banner   = document.getElementById('cloudAnomaly');
+  const list     = document.getElementById('cloudAnomalyList');
+  const tsEl     = document.getElementById('cloudAnomalyTs');
+  const badgesEl = document.getElementById('cloudAnomalyBadges');
   if (anomalyLines.length) {
+    const typeSet = new Set();
+    anomalyLines.forEach(a => a.ex.forEach(s => {
+      if (/vibration/i.test(s))    typeSet.add('vib');
+      if (/shock/i.test(s))        typeSet.add('shk');
+      if (/temperature/i.test(s))  typeSet.add('tmp');
+      if (/supercap/i.test(s))     typeSet.add('cap');
+    }));
+    const badgeLabels = { vib:'VIBRATION', shk:'SHOCK', tmp:'THERMAL', cap:'VCAP LOW' };
+    if (badgesEl) badgesEl.innerHTML = [...typeSet].map(t =>
+      `<span class="ca-badge ${t}">${badgeLabels[t]}</span>`).join('');
+    if (!banner.classList.contains('on') && tsEl)
+      tsEl.textContent = 'Since ' + new Date().toLocaleTimeString();
     list.innerHTML = anomalyLines.map(a =>
       `<div><span class="node">${nodeLabel(a.n)}:</span> ${a.ex.join(' · ')}</div>`).join('');
     banner.classList.add('on');
   } else {
     banner.classList.remove('on');
+    if (tsEl) tsEl.textContent = '';
+    if (badgesEl) badgesEl.innerHTML = '';
   }
+}
+
+// Update the status pill "last packet" age counter.
+// Uses the most-recently-received cloud node as the freshness signal.
+function updateStatusPillAge() {
+  const pill = document.getElementById('statusPill');
+  const ageEl = document.getElementById('statusAge');
+  const dot   = document.getElementById('statusDot');
+  if (!ageEl) return;
+
+  const ids = Object.keys(state.cloud.nodes).map(Number);
+  if (!ids.length) { ageEl.textContent = 'no data yet'; return; }
+
+  // Age of the most-recently-received node
+  const minAge = Math.min(...ids.map(n => {
+    const r = state.cloud.nodes[n];
+    return r.baseAge + Math.floor((Date.now() - r.recvAt) / 1000);
+  }));
+
+  if (minAge < 15) {
+    ageEl.textContent = 'Last packet: ' + minAge + 's ago';
+    if (pill) pill.className = 'status-pill live';
+    if (dot)  { dot.style.background = 'var(--accent-lime)'; dot.style.boxShadow = '0 0 0 4px var(--accent-lime-soft)'; }
+  } else if (minAge < 30) {
+    ageEl.textContent = 'Stale · ' + minAge + 's ago';
+    if (pill) pill.className = 'status-pill stale';
+    if (dot)  { dot.style.background = 'var(--accent-yellow)'; dot.style.boxShadow = '0 0 0 4px rgba(255,212,92,0.18)'; }
+  } else {
+    ageEl.textContent = 'Signal lost · ' + minAge + 's ago';
+    if (pill) pill.className = 'status-pill lost';
+    if (dot)  { dot.style.background = 'var(--accent-red)'; dot.style.boxShadow = '0 0 0 4px rgba(255,93,122,0.18)'; }
+  }
+}
+
+/* ---- renderCloudKPIs: populate 4 KPI cards in Overview tab ---- */
+function renderCloudKPIs() {
+  const nodes = Object.values(state.cloud.nodes).map(r => r.e);
+  if (!nodes.length) return;
+  const vibs  = nodes.map(e => parseFloat(e.amp_m)).filter(v => !isNaN(v));
+  const vcaps = nodes.map(e => parseFloat(e.vcap)).filter(v => !isNaN(v));
+  const temps = nodes.map(e => parseFloat(e.temp)).filter(v => !isNaN(v));
+  const rssis = nodes.map(e => parseInt(e.rssi)).filter(v => !isNaN(v));
+  if (vibs.length) {
+    const mx = Math.max(...vibs);
+    const el = document.getElementById('kpiVib'), sub = document.getElementById('kpiVibSub');
+    if (el) { el.textContent = mx.toFixed(3); el.style.color = mx >= CLOUD_THR.vib ? 'var(--accent-red)' : mx >= CLOUD_THR.vib*0.7 ? 'var(--accent-yellow)' : 'var(--accent-lime)'; }
+    if (sub) sub.textContent = `Max ${mx.toFixed(3)} g across ${vibs.length} node(s) · Limit ${CLOUD_THR.vib} g`;
+  }
+  if (vcaps.length) {
+    const avg = vcaps.reduce((a,b)=>a+b,0) / vcaps.length;
+    const mwh = (0.5 * avg * avg * 1000 / 3600).toFixed(2);
+    const el = document.getElementById('kpiEnergy'), sub = document.getElementById('kpiEnergySub');
+    if (el) { el.textContent = mwh; el.style.color = avg < CLOUD_THR.vcap ? 'var(--accent-red)' : avg < 3.0 ? 'var(--accent-yellow)' : 'var(--accent-green)'; }
+    if (sub) sub.textContent = `½×1F×V² · avg ${avg.toFixed(2)} V · ${vcaps.length} node(s)`;
+  }
+  if (temps.length) {
+    const mx = Math.max(...temps);
+    const el = document.getElementById('kpiTemp'), sub = document.getElementById('kpiTempSub');
+    if (el) { el.textContent = mx.toFixed(1); el.style.color = mx >= CLOUD_THR.temp ? 'var(--accent-red)' : mx >= 50 ? 'var(--accent-yellow)' : 'var(--text-primary)'; }
+    if (sub) sub.textContent = `Max ${mx.toFixed(1)} °C across ${temps.length} node(s) · Limit ${CLOUD_THR.temp} °C`;
+  }
+  if (rssis.length) {
+    const avg = Math.round(rssis.reduce((a,b)=>a+b,0) / rssis.length);
+    const el = document.getElementById('kpiRssi'), sub = document.getElementById('kpiRssiSub');
+    if (el) { el.textContent = avg; el.style.color = avg < -80 ? 'var(--accent-red)' : avg < -65 ? 'var(--accent-yellow)' : 'var(--accent-green)'; }
+    if (sub) sub.textContent = `ESP-NOW RSSI avg · ${rssis.length} node(s) reporting`;
+  }
+}
+
+/* ---- Mini vibration chart (last 60 packets, canvas) ---- */
+const MINI_VIB_MAX = 60;
+if (!state.cloud.vibHist) state.cloud.vibHist = [];
+
+function updateVibHistory(e) {
+  const v = parseFloat(e.amp_m);
+  if (isNaN(v)) return;
+  state.cloud.vibHist.push(v);
+  if (state.cloud.vibHist.length > MINI_VIB_MAX) state.cloud.vibHist.shift();
+}
+
+function renderMiniVibChart() {
+  const canvas = document.getElementById('miniVibCanvas');
+  if (!canvas) return;
+  const hist = state.cloud.vibHist;
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  if (!W || !H || hist.length < 2) return;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const thr = CLOUD_THR.vib;
+  const maxV = Math.max(thr * 1.5, ...hist);
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { const y = H * i / 4; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // Threshold dashed line
+  const thrY = H * (1 - thr / maxV);
+  ctx.strokeStyle = 'rgba(255,93,122,0.55)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(0, thrY); ctx.lineTo(W, thrY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,93,122,0.6)';
+  ctx.font = '9px "Geist Mono",monospace';
+  ctx.fillText(thr.toFixed(2) + 'g', 4, thrY - 3);
+  // Data line + fill
+  const step = W / (MINI_VIB_MAX - 1);
+  ctx.beginPath();
+  hist.forEach((v, i) => {
+    const x = i * step, y = H * (1 - v / maxV);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#ffb547';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  const lastX = (hist.length - 1) * step;
+  ctx.lineTo(lastX, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = 'rgba(255,181,71,0.12)';
+  ctx.fill();
+}
+
+/* ---- Sensors tab: per-node IMU/temp panels ---- */
+let liveSensorNode = 1;
+
+function renderSensorLive() {
+  const ids = Object.keys(state.cloud.nodes).map(Number).sort((a,b)=>a-b);
+  // Sync node selector buttons
+  const sel = document.getElementById('nodeSelectorLive');
+  if (sel) {
+    if (!ids.length) {
+      sel.innerHTML = '<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">Waiting for cloud data…</span>';
+    } else {
+      if (!ids.includes(liveSensorNode)) liveSensorNode = ids[0];
+      sel.innerHTML = ids.map(n =>
+        `<button class="node-sel-btn${n===liveSensorNode?' active':''}" onclick="selectLiveNode(${n})">${nodeLabel(n)}</button>`
+      ).join('');
+    }
+  }
+  if (!ids.length) return;
+  const rec = state.cloud.nodes[liveSensorNode];
+  if (!rec) return;
+  const e = rec.e;
+  // MPU6050
+  setChipVal('sc-mpu-ax', parseFloat(e.ax_m), 3);
+  setChipVal('sc-mpu-ay', parseFloat(e.ay_m), 3);
+  setChipVal('sc-mpu-az', parseFloat(e.az_m), 3);
+  setChipVal('sc-mpu-gx', parseFloat(e.gx),   2);
+  setChipVal('sc-mpu-gy', parseFloat(e.gy),   2);
+  const amp_m = parseFloat(e.amp_m);
+  setChipVal('sc-mpu-amp', amp_m, 3);
+  const ampEl = document.getElementById('sc-mpu-amp');
+  if (ampEl) ampEl.style.color = !isNaN(amp_m) ? (amp_m >= CLOUD_THR.vib ? 'var(--accent-red)' : amp_m >= CLOUD_THR.vib*0.7 ? 'var(--accent-yellow)' : 'var(--accent-lime)') : '';
+  // ADXL345
+  setChipVal('sc-adxl-ax', parseFloat(e.ax_a), 3);
+  setChipVal('sc-adxl-ay', parseFloat(e.ay_a), 3);
+  setChipVal('sc-adxl-az', parseFloat(e.az_a), 3);
+  const amp_a = parseFloat(e.amp_a);
+  setChipVal('sc-adxl-amp', amp_a, 3);
+  const adxlEl = document.getElementById('sc-adxl-amp');
+  if (adxlEl) adxlEl.style.color = !isNaN(amp_a) ? (amp_a >= CLOUD_THR.shock ? 'var(--accent-red)' : amp_a >= CLOUD_THR.shock*0.7 ? 'var(--accent-yellow)' : 'var(--accent-lime)') : '';
+  // DS18B20
+  const temp = parseFloat(e.temp);
+  const tempEl = document.getElementById('sc-temp');
+  if (tempEl) { tempEl.textContent = isNaN(temp) ? '--' : temp.toFixed(1); tempEl.style.color = !isNaN(temp) ? (temp >= CLOUD_THR.temp ? 'var(--accent-red)' : temp >= 50 ? 'var(--accent-yellow)' : 'var(--text-primary)') : ''; }
+  const tPct = isNaN(temp) ? 0 : Math.min(100, (temp / CLOUD_THR.temp) * 100);
+  const tColor = !isNaN(temp) ? (temp >= CLOUD_THR.temp ? 'var(--accent-red)' : temp >= 50 ? 'var(--accent-yellow)' : 'var(--accent-green)') : 'var(--text-muted)';
+  const tBar = document.getElementById('sc-temp-bar');
+  if (tBar) { tBar.style.width = tPct + '%'; tBar.style.background = tColor; }
+  const tPctEl = document.getElementById('sc-temp-pct');
+  if (tPctEl) tPctEl.textContent = isNaN(temp) ? '-- of limit' : `${tPct.toFixed(0)}% of limit (${CLOUD_THR.temp} °C)`;
+}
+
+function setChipVal(id, v, dec) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = isNaN(v) ? '--' : v.toFixed(dec);
+}
+
+function selectLiveNode(n) {
+  liveSensorNode = n;
+  renderSensorLive();
+}
+
+/* ---- System page: cloud status + node selector ---- */
+function renderSystemPage() {
+  const ids = Object.keys(state.cloud.nodes).map(Number).sort((a,b)=>a-b);
+  const ncEl = document.getElementById('sysNodeCount');
+  if (ncEl) { ncEl.textContent = ids.length || '—'; ncEl.style.color = ids.length ? 'var(--accent-lime)' : 'var(--text-muted)'; }
+  const ncSub = document.getElementById('sysNodeSub');
+  if (ncSub) ncSub.textContent = ids.length ? ids.map(nodeLabel).join(', ') : 'No nodes seen yet';
+  const lastEl = document.getElementById('sysLastUpdate');
+  const seenEl = document.getElementById('cloudPollSeen');
+  if (lastEl && seenEl) lastEl.textContent = seenEl.textContent.split('·')[0].trim() || '—';
+  // Node selector for system page
+  const sel = document.getElementById('nodeSelectorSystem');
+  if (sel) sel.innerHTML = ids.length
+    ? ids.map(n => `<button class="node-sel-btn" onclick="selectLiveNode(${n});goPage('sensor-live')">${nodeLabel(n)}</button>`).join('')
+    : '<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">No nodes yet</span>';
 }
 
 function startCloudPolling() {
   if (state.cloud.pollId) return;
   pollCloud();                                            // fetch immediately on load
   state.cloud.pollId = setInterval(pollCloud, CLOUD_POLL_MS);
-  state.cloud.ageId  = setInterval(renderCloudNodes, 1000); // keep "last seen" ticking
+  state.cloud.ageId  = setInterval(() => { renderCloudNodes(); updateStatusPillAge(); renderMiniVibChart(); }, 1000);
 }
 
 // Start polling now — all cloud consts and state.cloud above are initialized.
